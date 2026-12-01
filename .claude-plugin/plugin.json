@@ -1,0 +1,6 @@
+{
+  "name": "the-office",
+  "version": "0.1.0",
+  "description": "A pixel-art office that visualizes this Claude Code session — subagents in cubicles, Claude in its office. Walk around to watch and talk.",
+  "author": { "name": "Ethan" }
+}

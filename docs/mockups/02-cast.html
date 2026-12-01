@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixel Cast v3</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#14110d; color:#f3ead9;
+    font-family:ui-monospace,"Courier New",monospace; padding:28px 22px 60px; }
+  h2 { margin:0 0 4px; font-size:22px; }
+  .subtitle { margin:0 0 20px; font-size:13px; opacity:.72; max-width:700px; line-height:1.5; }
+  .label { font-size:11px; letter-spacing:.12em; text-transform:uppercase; opacity:.55; margin:30px 0 12px; }
+  b.you{color:#9fc2ff} b.cl{color:#e0975f} b.sa{color:#7fd4c4}
+
+  .spr-wrap { position:relative; image-rendering:pixelated; }
+  .spr { position:absolute; left:0; top:0; background:transparent; }
+  .figure { display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .figure .nm { font-size:9px; opacity:.85; letter-spacing:.04em; }
+
+  .scene { position:relative; width:470px; max-width:100%; height:255px; border-radius:10px;
+    background:
+      repeating-linear-gradient(0deg,#caa978 0 18px,#bd9d6c 18px 36px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 18px,transparent 18px 36px);
+    box-shadow:inset 0 0 0 4px #4a2f18, 0 10px 30px rgba(0,0,0,.45); overflow:hidden; }
+  .room { position:absolute; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:8px; }
+  .room .roomtag { position:absolute; top:5px; left:0; right:0; text-align:center; font-size:9px; letter-spacing:.1em; opacity:.9; }
+  .r-claude { left:18px; top:20px; width:172px; height:152px; background:#9c6b3f; border:3px solid #4a2f18; box-shadow:inset 0 0 0 3px #b98a55; color:#fff3df; }
+  .r-cube { left:252px; width:122px; height:96px; background:#7fa86b; border:3px solid #3c5230; color:#10210a; }
+  .r-cube.c1 { top:20px; } .r-cube.c2 { top:130px; }
+  .free { position:absolute; }
+  .statusdot { position:absolute; top:5px; right:6px; width:7px; height:7px; border-radius:50%; }
+  .run { background:#41d67c; box-shadow:0 0 6px #41d67c; }
+  .idle { background:#6b6b6b; }
+
+  .palrow { display:flex; flex-wrap:wrap; gap:20px; align-items:flex-end;
+    background:repeating-linear-gradient(0deg,#caa978 0 18px,#bd9d6c 18px 36px);
+    border-radius:8px; padding:14px 18px; box-shadow:inset 0 0 0 3px #4a2f18; max-width:780px; }
+  .extras { display:flex; gap:24px; align-items:flex-end; background:#1d1812; border:2px solid #3a2c1c; border-radius:10px; padding:16px 20px; }
+  .sep { width:2px; align-self:stretch; background:#4a2f18; opacity:.5; margin:0 4px; }
+</style>
+</head>
+<body>
+  <h2>Cast: you're the person, I'm the orange critter</h2>
+  <p class="subtitle"><b class="you">You</b> = the little human (you walk the floor). <b class="cl">Claude (main)</b> = the orange Claude Code guy. <b class="sa">Subagents</b> = the same critter in non-orange colors, auto-assigned per cubicle. Robots stay as NPCs.</p>
+
+  <div class="scene">
+    <div class="room r-claude"><span class="roomtag">CLAUDE'S OFFICE</span><div id="sClaude"></div></div>
+    <div class="room r-cube c1"><span class="roomtag">subagent · grep</span><span class="statusdot run"></span><div id="sA1"></div></div>
+    <div class="room r-cube c2"><span class="roomtag">subagent · idle</span><span class="statusdot idle"></span><div id="sA2"></div></div>
+    <div class="free" style="left:118px;top:165px"><div id="sYou"></div></div>
+    <div class="free" style="left:392px;top:184px"><div id="sBot"></div></div>
+  </div>
+
+  <div class="label">The identity system</div>
+  <div class="palrow" id="palrow"></div>
+
+  <div class="label">Robots — kept around as flavor / NPCs</div>
+  <div class="extras" id="extras"></div>
+
+<script>
+  function build(rows, pal, px){
+    var sh=[]; for (var y=0;y<rows.length;y++){ var row=rows[y];
+      for (var x=0;x<row.length;x++){ var c=pal[row[x]]; if(c) sh.push((x*px)+'px '+(y*px)+'px 0 0 '+c); } }
+    var wrap=document.createElement('div'); wrap.className='spr-wrap';
+    wrap.style.width=(rows[0].length*px)+'px'; wrap.style.height=(rows.length*px)+'px';
+    var el=document.createElement('div'); el.className='spr';
+    el.style.width=px+'px'; el.style.height=px+'px'; el.style.boxShadow=sh.join(','); wrap.appendChild(el); return wrap;
+  }
+  function figure(rows, pal, name, px){
+    var f=document.createElement('div'); f.className='figure'; f.appendChild(build(rows,pal,px));
+    if(name){ var n=document.createElement('div'); n.className='nm'; n.textContent=name; f.appendChild(n);} return f;
+  }
+
+  var HUMAN = ['...oooo...','..ohhhho..','.ohhhhhho.','.ohkkkkho.','.okkkkkko.','.okekkeko.','.okkkkkko.','.oSSSSSSo.','.oSSSSSSo.','.oPPPPPPo.','.oPPPPPPo.','.oPP..PPo.','.obb..bbo.'];
+  var P_YOU = {o:'#2a1c10',h:'#7a4a22',k:'#f1c79b',e:'#20140a',S:'#3f73b3',P:'#36404b',b:'#241a10'};
+
+  var GUY = ['.CCCCCCCCCC.','CCCCCCCCCCCC','CCeeCCCCeeCC','CCeeCCCCeeCC','CCCCCCCCCCCC','CCCCCCCCCCCC','CCCCCCCCCCCC','.CCCCCCCCCC.','..C.C..C.C..','..C.C..C.C..'];
+  function guy(c){ return {C:c, e:'#191919'}; }
+  var ORANGE='#c8755a';
+  var SUBS=[['#3bb0a0','teal'],['#6bbf59','green'],['#5b8def','blue'],['#e07ab0','pink'],['#8f7bff','purple'],['#e6c34a','gold']];
+
+  var SMALLBOT=['.oTTTTo.','oTTTTTTo','oTccccTo','oTceecTo','oTTTTTTo','mTTTTTTm','oTTTTTTo','.oTTTTo.','.mm..mm.'];
+  var BIGBOT=['....aa....','....mm....','..oCCCCo..','.oCCCCCCo.','.occcccco.','.ocecceco.','.occcccco.','.oCCCCCCo.','mCCCCCCCCm','.oCCCCCCo.','.oCmmmmCo.','.oCCCCCCo.','..mm..mm..'];
+  var P_BOTGRAY={o:'#33424d',C:'#7f97a6',m:'#aeb8c2',c:'#eef3f7',e:'#1a262e',a:'#9bd0ff'};
+  var P_BOTTEAL={o:'#1c5a52',T:'#2fae9e',c:'#eaf7f4',e:'#163a36',m:'#9aa3ad'};
+  var P_BOTPUR={o:'#4a3a8a',T:'#8f7bff',c:'#efeaff',e:'#241a4a',m:'#9aa3ad'};
+
+  // hero scene
+  document.getElementById('sClaude').appendChild(figure(GUY, guy(ORANGE), 'Claude', 7));
+  document.getElementById('sA1').appendChild(figure(GUY, guy(SUBS[0][0]), 'subagent', 5));
+  document.getElementById('sA2').appendChild(figure(GUY, guy(SUBS[4][0]), 'subagent', 5));
+  document.getElementById('sYou').appendChild(figure(HUMAN, P_YOU, 'you', 5));
+  document.getElementById('sBot').appendChild(figure(SMALLBOT, P_BOTTEAL, 'bot', 4));
+
+  // identity row: you (person) | Claude (orange) || subagent colors
+  var pr=document.getElementById('palrow');
+  pr.appendChild(figure(HUMAN, P_YOU, 'you', 5));
+  pr.appendChild(figure(GUY, guy(ORANGE), 'Claude', 5));
+  var sep=document.createElement('div'); sep.className='sep'; pr.appendChild(sep);
+  for (var i=0;i<SUBS.length;i++){ pr.appendChild(figure(GUY, guy(SUBS[i][0]), SUBS[i][1], 5)); }
+
+  // extras
+  var ex=document.getElementById('extras');
+  ex.appendChild(figure(BIGBOT, P_BOTGRAY, 'helper-bot', 4));
+  ex.appendChild(figure(SMALLBOT, P_BOTTEAL, 'mini-bot', 5));
+  ex.appendChild(figure(SMALLBOT, P_BOTPUR, 'mini-bot', 5));
+</script>
+</body>
+</html>

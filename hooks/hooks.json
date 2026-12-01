@@ -1,0 +1,11 @@
+{
+  "hooks": {
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/scripts/ensure-server.js\"" }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }],
+    "PreToolUse":       [{ "matcher": "*", "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }],
+    "PostToolUse":      [{ "matcher": "*", "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }],
+    "SubagentStart":    [{ "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }],
+    "SubagentStop":     [{ "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }],
+    "Stop":             [{ "hooks": [{ "type": "http", "url": "http://localhost:4319/hook" }] }]
+  }
+}

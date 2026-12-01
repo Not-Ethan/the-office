@@ -1,0 +1,13 @@
+# dependencies
+node_modules/
+
+# os / editor
+.DS_Store
+*.log
+
+# brainstorming visual-companion runtime (ephemeral; final mockups live in docs/mockups/)
+.superpowers/
+
+# claude code local overrides (machine-local hooks/permissions; never commit)
+.claude/settings.local.json
+.playwright-mcp/

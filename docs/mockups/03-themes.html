@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Themes</title>
+<style>
+  * { box-sizing:border-box; }
+  body { margin:0; background:#14110d; color:#f3ead9; font-family:ui-monospace,"Courier New",monospace; padding:28px 22px 60px; }
+  h2 { margin:0 0 4px; font-size:22px; }
+  .subtitle { margin:0 0 22px; font-size:13px; opacity:.72; max-width:720px; line-height:1.5; }
+  h3 { margin:10px 0 3px; font-size:16px; }
+  p.small { margin:0; font-size:12px; opacity:.72; line-height:1.45; }
+
+  .spr-wrap { position:relative; image-rendering:pixelated; }
+  .spr { position:absolute; left:0; top:0; background:transparent; }
+
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:760px; }
+  @media (max-width:720px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:#1d1812; border:2px solid #3a2c1c; border-radius:12px; padding:14px; cursor:pointer; transition:transform .12s,border-color .12s; }
+  .card:hover{ transform:translateY(-3px); }
+  .card.selected{ border-color:#e0a85e; }
+
+  .scene { position:relative; width:100%; height:180px; border-radius:8px; overflow:hidden; }
+  .room { position:absolute; display:flex; align-items:flex-end; justify-content:center; padding-bottom:6px; }
+  .roomtag { position:absolute; top:4px; left:0; right:0; text-align:center; font-size:8px; letter-spacing:.08em; opacity:.9; }
+  .claude { left:12px; top:14px; width:120px; height:112px; }
+  .cube { left:198px; top:14px; width:106px; height:86px; }
+  .youpos { position:absolute; left:150px; top:118px; }
+  .statusdot { position:absolute; top:4px; right:5px; width:6px; height:6px; border-radius:50%; background:#41d67c; box-shadow:0 0 6px #41d67c; }
+  .ambient { position:absolute; inset:0; pointer-events:none; }
+
+  /* ---- Daylight ---- */
+  .t-day { background:repeating-linear-gradient(0deg,#caa978 0 16px,#bd9d6c 16px 32px); box-shadow:inset 0 0 0 4px #4a2f18; }
+  .t-day .claude { background:#9c6b3f; border:3px solid #4a2f18; box-shadow:inset 0 0 0 2px #b98a55; color:#fff3df; }
+  .t-day .cube { background:#7fa86b; border:3px solid #3c5230; color:#0f1f0a; }
+
+  /* ---- After Hours ---- */
+  .t-night { background:repeating-linear-gradient(0deg,#2a2f3d 0 16px,#252a38 16px 32px); box-shadow:inset 0 0 0 4px #11131c; }
+  .t-night .claude { background:#383351; border:3px solid #15121f; box-shadow:inset 0 0 0 2px #4c476a; color:#ffe6c2; }
+  .t-night .claude::after { content:""; position:absolute; inset:0; background:radial-gradient(60% 60% at 50% 38%,rgba(255,196,120,.38),transparent 70%); pointer-events:none; }
+  .t-night .cube { background:#2c3838; border:3px solid #15201f; color:#cfe8e2; }
+  .t-night .ambient { background:radial-gradient(130% 90% at 50% 130%,transparent 38%,rgba(0,0,12,.55)); }
+
+  /* ---- Forest ---- */
+  .t-forest { background:repeating-linear-gradient(0deg,#6f8f57 0 16px,#647f4e 16px 32px); box-shadow:inset 0 0 0 4px #34421f; }
+  .t-forest .claude { background:#8a5a34 ; border:3px solid #3a2410; box-shadow:inset 0 0 0 2px #a5743f; color:#fff1d8; }
+  .t-forest .cube { background:#5a8f4a; border:3px solid #2f4a26; color:#0f1f0a; }
+  .t-forest .ambient { background:
+      radial-gradient(circle at 88% 86%, #3f6b34 0 6px, transparent 7px),
+      radial-gradient(circle at 80% 90%, #4f7d40 0 4px, transparent 5px); }
+
+  /* ---- Synthwave ---- */
+  .t-synth { background:
+      linear-gradient(0deg,#ff5fc822 1px,transparent 1px),
+      linear-gradient(90deg,#33e0ff22 1px,transparent 1px),
+      linear-gradient(180deg,#2a1148,#160a2e);
+    background-size:16px 16px,16px 16px,100% 100%; box-shadow:inset 0 0 0 4px #ff5fc8, inset 0 0 22px rgba(255,95,200,.3); }
+  .t-synth .claude { background:#3a1a5a; border:3px solid #ff5fc8; box-shadow:0 0 10px #ff5fc8; color:#ffd9f3; }
+  .t-synth .cube { background:#16324f; border:3px solid #33e0ff; box-shadow:0 0 10px #33e0ff; color:#d9f6ff; }
+  .t-synth .roomtag { text-shadow:0 0 5px currentColor; }
+  .t-synth .ambient { background:radial-gradient(circle at 50% 0,rgba(255,95,200,.18),transparent 60%); }
+</style>
+</head>
+<body>
+  <h2>Pick a theme (or a default set to ship with)</h2>
+  <p class="subtitle">Themes re-skin floors, walls, and lighting. The cast colors stay constant — you (person), Claude (orange), subagent colors — so identity reads in any theme. Easy to add more later (Sakura, Mono, Ocean…). Click the one you'd want as the default.</p>
+
+  <div class="grid">
+    <div class="card" data-choice="day" onclick="pick(this)">
+      <div class="scene t-day">
+        <div class="room claude"><span class="roomtag">CLAUDE</span><div id="day_c"></div></div>
+        <div class="room cube"><span class="roomtag">subagent</span><span class="statusdot"></span><div id="day_s"></div></div>
+        <div class="youpos"><div id="day_y"></div></div>
+      </div>
+      <h3>Daylight <span style="opacity:.55;font-size:11px">(default)</span></h3>
+      <p class="small">Warm midday office — bright tan floors, wood + greenery. The cozy baseline.</p>
+    </div>
+
+    <div class="card" data-choice="night" onclick="pick(this)">
+      <div class="scene t-night"><div class="ambient"></div>
+        <div class="room claude"><span class="roomtag">CLAUDE</span><div id="night_c"></div></div>
+        <div class="room cube"><span class="roomtag">subagent</span><span class="statusdot"></span><div id="night_s"></div></div>
+        <div class="youpos"><div id="night_y"></div></div>
+      </div>
+      <h3>After Hours</h3>
+      <p class="small">Late-night coding. Dark floors, dim rooms, warm lamp glow from Claude's office. Sprites pop.</p>
+    </div>
+
+    <div class="card" data-choice="forest" onclick="pick(this)">
+      <div class="scene t-forest"><div class="ambient"></div>
+        <div class="room claude"><span class="roomtag">CLAUDE</span><div id="forest_c"></div></div>
+        <div class="room cube"><span class="roomtag">subagent</span><span class="statusdot"></span><div id="forest_s"></div></div>
+        <div class="youpos"><div id="forest_y"></div></div>
+      </div>
+      <h3>Forest Cabin</h3>
+      <p class="small">Cabin in the woods — mossy floors, log walls, a little plant life. Calm and green.</p>
+    </div>
+
+    <div class="card" data-choice="synth" onclick="pick(this)">
+      <div class="scene t-synth"><div class="ambient"></div>
+        <div class="room claude"><span class="roomtag">CLAUDE</span><div id="synth_c"></div></div>
+        <div class="room cube"><span class="roomtag">subagent</span><span class="statusdot"></span><div id="synth_s"></div></div>
+        <div class="youpos"><div id="synth_y"></div></div>
+      </div>
+      <h3>Synthwave</h3>
+      <p class="small">Neon grid, dark + glow. Bold and electric — the "less cozy, more arcade" option.</p>
+    </div>
+  </div>
+
+<script>
+  function build(rows, pal, px){
+    var sh=[]; for (var y=0;y<rows.length;y++){ var row=rows[y];
+      for (var x=0;x<row.length;x++){ var c=pal[row[x]]; if(c) sh.push((x*px)+'px '+(y*px)+'px 0 0 '+c); } }
+    var wrap=document.createElement('div'); wrap.className='spr-wrap';
+    wrap.style.width=(rows[0].length*px)+'px'; wrap.style.height=(rows.length*px)+'px';
+    var el=document.createElement('div'); el.className='spr'; el.style.width=px+'px'; el.style.height=px+'px';
+    el.style.boxShadow=sh.join(','); wrap.appendChild(el); return wrap;
+  }
+  var HUMAN=['...oooo...','..ohhhho..','.ohhhhhho.','.ohkkkkho.','.okkkkkko.','.okekkeko.','.okkkkkko.','.oSSSSSSo.','.oSSSSSSo.','.oPPPPPPo.','.oPPPPPPo.','.oPP..PPo.','.obb..bbo.'];
+  var P_YOU={o:'#2a1c10',h:'#7a4a22',k:'#f1c79b',e:'#20140a',S:'#3f73b3',P:'#36404b',b:'#241a10'};
+  var GUY=['.CCCCCCCCCC.','CCCCCCCCCCCC','CCeeCCCCeeCC','CCeeCCCCeeCC','CCCCCCCCCCCC','CCCCCCCCCCCC','CCCCCCCCCCCC','.CCCCCCCCCC.','..C.C..C.C..','..C.C..C.C..'];
+  function guy(c){ return {C:c,e:'#191919'}; }
+  var ORANGE='#c8755a', TEAL='#3bb0a0';
+  var themes=['day','night','forest','synth'];
+  themes.forEach(function(t){
+    document.getElementById(t+'_c').appendChild(build(GUY, guy(ORANGE), 5));
+    document.getElementById(t+'_s').appendChild(build(GUY, guy(TEAL), 4));
+    document.getElementById(t+'_y').appendChild(build(HUMAN, P_YOU, 4));
+  });
+  function pick(card){
+    if (window.toggleSelect){ window.toggleSelect(card); return; }
+    var a=document.querySelectorAll('.card'); for(var i=0;i<a.length;i++) a[i].classList.remove('selected');
+    card.classList.add('selected');
+  }
+</script>
+</body>
+</html>

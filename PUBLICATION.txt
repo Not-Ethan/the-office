@@ -1,0 +1,2 @@
+Public source snapshot from the vibe2 project, commit 7cba0c9c070fa3d2ede5bf7d45b40ec8fd48f32f.
+Prepared December 1, 2026. demo/ contains a scripted local application recording.

@@ -1,0 +1,11 @@
+{
+  "name": "the-office",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "serve": "node src/server.js",
+    "mock": "node scripts/mock-feed.js"
+  }
+}

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Office</title>
+<link rel="stylesheet" href="/public/style.css">
+</head>
+<body>
+  <div id="stage">
+    <canvas id="floor" width="264" height="168"></canvas>
+    <div id="panel" class="hidden"></div>
+  </div>
+  <div id="hud">
+    <span id="hint">WASD / arrows to walk · approach a room to inspect</span>
+    <form id="say" autocomplete="off">
+      <input id="sayInput" type="text" placeholder="say to Claude…" maxlength="2000">
+      <button type="submit">send</button>
+    </form>
+    <span id="themes"></span>
+    <button id="customizeBtn" title="customize your avatar">⚙</button>
+  </div>
+  <div id="customize" class="hidden">
+    <div class="row"><label>shirt</label><input type="color" id="cShirt"></div>
+    <div class="row"><label>hair</label><input type="color" id="cHair"></div>
+    <div class="row"><label>name</label><input type="text" id="cName" maxlength="16"></div>
+  </div>
+  <script type="module" src="/public/app.js"></script>
+</body>
+</html>

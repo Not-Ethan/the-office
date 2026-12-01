@@ -1,0 +1,130 @@
+<style>
+  .vd-cards { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  @media (max-width:720px){ .vd-cards{ grid-template-columns:1fr; } }
+  .vd-card { border-radius:14px; overflow:hidden; cursor:pointer; border:2px solid transparent; background:#171717; transition:transform .12s, border-color .12s; }
+  .vd-card:hover { transform:translateY(-3px); }
+  .vd-card.selected { border-color:#7c9cff; }
+  .vd-img { height:210px; position:relative; overflow:hidden; }
+  .vd-body { padding:12px 16px 16px; }
+  .vd-body h3 { margin:0 0 4px; font-size:17px; }
+  .vd-body p { margin:0; font-size:13px; opacity:.72; line-height:1.45; }
+
+  /* shared scene primitives */
+  .vd-scene { position:absolute; inset:0; }
+  .vd-room, .vd-cube, .vd-you { position:absolute; box-sizing:border-box; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .vd-tag { font-size:9px; letter-spacing:.04em; opacity:.85; margin-top:2px; }
+  .vd-ico { font-size:20px; line-height:1; }
+  .vd-dot { position:absolute; top:5px; right:5px; width:7px; height:7px; border-radius:50%; }
+  .vd-dot.run { background:#41d67c; box-shadow:0 0 6px #41d67c; }
+  .vd-dot.wait { background:#f2b134; box-shadow:0 0 6px #f2b134; }
+  .vd-dot.idle { background:#6b6b6b; }
+
+  /* ---------- A. Pixel Cozy ---------- */
+  .vd-pixel { background:
+      repeating-linear-gradient(0deg,#caa978 0 16px,#bd9d6c 16px 32px),
+      repeating-linear-gradient(90deg,rgba(0,0,0,.05) 0 16px,transparent 16px 32px);
+    font-family:ui-monospace,"Courier New",monospace; }
+  .vd-pixel .vd-room, .vd-pixel .vd-cube, .vd-pixel .vd-you { image-rendering:pixelated; }
+  .vd-pixel .vd-claude { left:6%; top:9%; width:40%; height:46%; background:#9c6b3f; border:3px solid #4a2f18; box-shadow:inset 0 0 0 3px #b98a55; color:#fff3df; }
+  .vd-pixel .vd-cube { width:27%; height:30%; background:#7fa86b; border:3px solid #3c5230; color:#10210a; }
+  .vd-pixel .vd-you { width:20%; height:24%; background:transparent; }
+  .vd-pixel .vd-tag { color:inherit; }
+
+  /* ---------- B. Iso Studio ---------- */
+  .vd-iso { background:radial-gradient(120% 100% at 50% 0%,#2b2350 0%,#191430 70%); }
+  .vd-iso .vd-floor { position:absolute; inset:14% 10%; border-radius:14px;
+    background:linear-gradient(160deg,#3a3170,#241d44); transform:perspective(560px) rotateX(16deg);
+    box-shadow:inset 0 0 40px rgba(0,0,0,.4); }
+  .vd-iso .vd-room, .vd-iso .vd-cube { border-radius:10px; color:#fff; font-family:"Inter",system-ui,sans-serif; }
+  .vd-iso .vd-claude { left:9%; top:16%; width:36%; height:40%;
+    background:linear-gradient(160deg,#8f7bff,#5b46c9); box-shadow:0 9px 0 #3a2c8a,0 16px 22px rgba(0,0,0,.45); }
+  .vd-iso .vd-cube { width:25%; height:26%;
+    background:linear-gradient(160deg,#39c6c0,#1f8f94); box-shadow:0 7px 0 #14666b,0 12px 16px rgba(0,0,0,.4); }
+  .vd-iso .vd-you { width:18%; height:20%; }
+
+  /* ---------- C. Flat Blueprint ---------- */
+  .vd-flat { background:#f7f8fb;
+    background-image:linear-gradient(#e7ebf3 1px,transparent 1px),linear-gradient(90deg,#e7ebf3 1px,transparent 1px);
+    background-size:18px 18px; font-family:"Inter",system-ui,sans-serif; }
+  .vd-flat .vd-room, .vd-flat .vd-cube { border:1.5px solid #2f6df0; background:rgba(47,109,240,.05); color:#1f3a73; border-radius:4px; }
+  .vd-flat .vd-claude { left:7%; top:10%; width:38%; height:44%; background:rgba(47,109,240,.10); }
+  .vd-flat .vd-cube { width:26%; height:28%; }
+  .vd-flat .vd-you { width:18%; height:20%; color:#1f3a73; }
+  .vd-flat .vd-ico { font-size:13px; font-weight:700; }
+  .vd-flat .vd-tag { font-size:8px; text-transform:uppercase; letter-spacing:.1em; color:#7488ad; }
+  .vd-flat .vd-mark { width:13px; height:13px; border-radius:50%; }
+  .vd-flat .vd-mark.c { background:#2f6df0; }
+  .vd-flat .vd-mark.a { border:2px solid #2f6df0; }
+  .vd-flat .vd-mark.u { background:#0f1b33; }
+
+  /* ---------- D. Terminal Den ---------- */
+  .vd-term { background:#070b07; font-family:ui-monospace,"Courier New",monospace; color:#3dff77; }
+  .vd-term::after { content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(0deg,rgba(0,255,90,.06) 0 1px,transparent 1px 3px); }
+  .vd-term .vd-room, .vd-term .vd-cube, .vd-term .vd-you { border:1px solid #1c7a3a; color:#3dff77; text-shadow:0 0 5px rgba(61,255,119,.7); background:rgba(20,60,30,.25); }
+  .vd-term .vd-claude { left:7%; top:10%; width:38%; height:44%; }
+  .vd-term .vd-cube { width:26%; height:28%; }
+  .vd-term .vd-you { width:18%; height:20%; border-style:dashed; }
+  .vd-term .vd-ico { font-size:15px; font-weight:700; }
+  .vd-term .vd-tag { font-size:8px; }
+</style>
+
+<h2>Pick an art direction for the office</h2>
+<p class="subtitle">Same floor in four styles — Claude's office (big room), agent cubicles (status dot = running / waiting / idle), and your avatar. Click one. Themes/palettes come next, within whichever you pick.</p>
+
+<div class="cards vd-cards">
+
+  <div class="card vd-card" data-choice="pixel" onclick="toggleSelect(this)">
+    <div class="card-image vd-img">
+      <div class="vd-scene vd-pixel">
+        <div class="vd-room vd-claude"><span class="vd-ico">🤖</span><span class="vd-tag">CLAUDE</span></div>
+        <div class="vd-cube" style="left:62%;top:9%"><span class="vd-ico">🤖</span><span class="vd-dot run"></span></div>
+        <div class="vd-cube" style="left:62%;top:46%"><span class="vd-ico">🤖</span><span class="vd-dot wait"></span></div>
+        <div class="vd-cube" style="left:7%;top:62%"><span class="vd-ico">🤖</span><span class="vd-dot idle"></span></div>
+        <div class="vd-you" style="left:40%;top:64%"><span class="vd-ico">🧍</span><span class="vd-tag">you</span></div>
+      </div>
+    </div>
+    <div class="vd-body"><h3>Pixel Cozy</h3><p>16-bit warmth, Stardew / Habbo vibes. Chunky, friendly, unmistakably a game. Easiest to make feel charming.</p></div>
+  </div>
+
+  <div class="card vd-card" data-choice="iso" onclick="toggleSelect(this)">
+    <div class="card-image vd-img">
+      <div class="vd-scene vd-iso">
+        <div class="vd-floor"></div>
+        <div class="vd-room vd-claude"><span class="vd-ico">🤖</span><span class="vd-tag">Claude</span></div>
+        <div class="vd-cube" style="left:60%;top:20%"><span class="vd-ico">🤖</span><span class="vd-dot run"></span></div>
+        <div class="vd-cube" style="left:60%;top:52%"><span class="vd-ico">🤖</span><span class="vd-dot wait"></span></div>
+        <div class="vd-cube" style="left:11%;top:60%"><span class="vd-ico">🤖</span><span class="vd-dot idle"></span></div>
+        <div class="vd-you" style="left:40%;top:64%"><span class="vd-ico">🧍</span><span class="vd-tag">you</span></div>
+      </div>
+    </div>
+    <div class="vd-body"><h3>Iso Studio</h3><p>Isometric 2.5D with real depth — SimTower / Monument Valley feel. Polished and modern; more art effort.</p></div>
+  </div>
+
+  <div class="card vd-card" data-choice="flat" onclick="toggleSelect(this)">
+    <div class="card-image vd-img">
+      <div class="vd-scene vd-flat">
+        <div class="vd-room vd-claude"><span class="vd-mark c"></span><span class="vd-tag">Claude</span></div>
+        <div class="vd-cube" style="left:62%;top:10%"><span class="vd-mark a"></span><span class="vd-dot run"></span></div>
+        <div class="vd-cube" style="left:62%;top:48%"><span class="vd-mark a"></span><span class="vd-dot wait"></span></div>
+        <div class="vd-cube" style="left:7%;top:62%"><span class="vd-mark a"></span><span class="vd-dot idle"></span></div>
+        <div class="vd-you" style="left:40%;top:64%"><span class="vd-mark u"></span><span class="vd-tag">you</span></div>
+      </div>
+    </div>
+    <div class="vd-body"><h3>Flat Blueprint</h3><p>Clean top-down vector on a faint grid — Linear / Notion calm. Minimal, fast to build, ages well. Less "game."</p></div>
+  </div>
+
+  <div class="card vd-card" data-choice="term" onclick="toggleSelect(this)">
+    <div class="card-image vd-img">
+      <div class="vd-scene vd-term">
+        <div class="vd-room vd-claude"><span class="vd-ico">&amp;C</span><span class="vd-tag">CLAUDE</span></div>
+        <div class="vd-cube" style="left:62%;top:10%"><span class="vd-ico">[#]</span><span class="vd-dot run"></span></div>
+        <div class="vd-cube" style="left:62%;top:48%"><span class="vd-ico">[#]</span><span class="vd-dot wait"></span></div>
+        <div class="vd-cube" style="left:7%;top:62%"><span class="vd-ico">[#]</span><span class="vd-dot idle"></span></div>
+        <div class="vd-you" style="left:40%;top:64%"><span class="vd-ico">@</span><span class="vd-tag">you</span></div>
+      </div>
+    </div>
+    <div class="vd-body"><h3>Terminal Den</h3><p>CRT green-on-black, ASCII rooms, scanlines. On-theme for coding and very cheap to build — niche aesthetic though.</p></div>
+  </div>
+
+</div>
